@@ -14,7 +14,7 @@ x-ory-env: &ory-env
 
 services:
   postgres:
-    image: postgres:18.4-alpine
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     environment:
       POSTGRES_PASSWORD: test
     volumes:
@@ -26,12 +26,12 @@ services:
       retries: 30
 
   mailpit:
-    image: axllent/mailpit:v1.31.4
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     ports:
       - "127.0.0.1:8025:8025"
 
   kratos-migrate:
-    image: oryd/kratos:v26.2.0
+    image: oryd/kratos:v26.2.0@sha256:2a13bb8d362c7a7ae33bd7c0f5168aee46921f15c916a06346db91c06dc76643
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -43,7 +43,7 @@ services:
     command: ["migrate", "sql", "-e", "--yes", "-c", "/etc/config/kratos/kratos.yml", "-c", "/etc/config/test/kratos.test.yml"]
 
   kratos:
-    image: oryd/kratos:v26.2.0
+    image: oryd/kratos:v26.2.0@sha256:2a13bb8d362c7a7ae33bd7c0f5168aee46921f15c916a06346db91c06dc76643
     depends_on:
       kratos-migrate: { condition: service_completed_successfully }
     environment:
@@ -69,7 +69,7 @@ services:
       retries: 30
 
   hydra-migrate:
-    image: oryd/hydra:v26.2.0
+    image: oryd/hydra:v26.2.0@sha256:ff67c7fb5f95074fa53374d41151713554960504b340cd3f95b09e65deaea2a9
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -81,7 +81,7 @@ services:
     command: ["migrate", "sql", "up", "-e", "--yes", "-c", "/etc/config/hydra/hydra.yml", "-c", "/etc/config/test/hydra.test.yml"]
 
   hydra:
-    image: oryd/hydra:v26.2.0
+    image: oryd/hydra:v26.2.0@sha256:ff67c7fb5f95074fa53374d41151713554960504b340cd3f95b09e65deaea2a9
     depends_on:
       hydra-migrate: { condition: service_completed_successfully }
     environment:
@@ -103,7 +103,7 @@ services:
       retries: 30
 
   keto-migrate:
-    image: oryd/keto:v26.2.0
+    image: oryd/keto:v26.2.0@sha256:bfdb8b9e283aedbd9e1d005c44eb1bbefd2096b2cb5b5aa0b7360b6e39c178d2
     depends_on:
       postgres: { condition: service_healthy }
     environment:
@@ -114,7 +114,7 @@ services:
     command: ["migrate", "up", "--yes", "-c", "/etc/config/keto/keto.yml"]
 
   keto:
-    image: oryd/keto:v26.2.0
+    image: oryd/keto:v26.2.0@sha256:bfdb8b9e283aedbd9e1d005c44eb1bbefd2096b2cb5b5aa0b7360b6e39c178d2
     depends_on:
       keto-migrate: { condition: service_completed_successfully }
     environment:
@@ -133,7 +133,7 @@ services:
       retries: 30
 
   oathkeeper:
-    image: oryd/oathkeeper:v26.2.0
+    image: oryd/oathkeeper:v26.2.0@sha256:467329abde34feefca217b7af76fff59e77fe1795a19376e9d479f33c7c198fc
     depends_on:
       kratos: { condition: service_healthy }
       keto: { condition: service_healthy }
@@ -191,10 +191,10 @@ services:
 
   # Stand-in for an admin UI without a login of its own (garage.int), behind forward-auth, and the OIDC test app.
   whoami:
-    image: traefik/whoami:v1.12.0
+    image: traefik/whoami:v1.12.0@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
 
   traefik:
-    image: traefik:v3.7.14
+    image: traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     depends_on: [sso-ui, oathkeeper]
     command:
       - --entrypoints.https.address=:443
