@@ -19,7 +19,7 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/tiny5": "5.3.0",
     "@ory/client-fetch": "1.22.66",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
