@@ -21,6 +21,20 @@
       "schedule": ["before 6am on monday"]
     },
     {
+      "description": "The e2e Postgres matches production's (CloudNativePG in infra): its major gets a PR of its own, merged when infra's is.",
+      "matchFileNames": ["e2e/**"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "e2e Postgres",
+      "automerge": false
+    },
+    {
+      "description": "Ory majors migrate their databases on start: a revert of the release cannot undo that, so they wait for a person.",
+      "matchPackageNames": ["oryd/kratos", "oryd/hydra", "oryd/keto", "oryd/oathkeeper", "@ory/client-fetch"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
       "description": "Next.js and React together.",
       "matchPackageNames": ["next", "react", "react-dom", "@types/react", "@types/react-dom"],
       "groupName": "Next.js"
