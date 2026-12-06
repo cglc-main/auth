@@ -23,7 +23,7 @@ concurrency:
 jobs:
   release:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-    uses: cglc-main/.github/.github/workflows/release.yml@05c2594b865c10033d9e51f8a1a447c062d133f9 # main
+    uses: cglc-main/.github/.github/workflows/release.yml@35e2a7eb2a486f9dcc3cb5dffb2132bd4716f5db # main
     with:
       sha: ${{ github.event.workflow_run.head_sha }}
 
