@@ -21,7 +21,7 @@
       "schedule": ["before 6am on monday"]
     },
     {
-      "description": "The e2e Postgres matches production's (CloudNativePG in infra): its major gets a PR of its own, merged together with infra's.",
+      "description": "The e2e Postgres matches production's (CloudNativePG in infra): its major gets a PR of its own, merged when infra's is.",
       "matchFileNames": ["e2e/**"],
       "matchPackageNames": ["postgres"],
       "matchUpdateTypes": ["major"],
