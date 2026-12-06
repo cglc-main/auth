@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto"
 import { request as httpsRequest } from "node:https"
 import { expect, type Page } from "@playwright/test"
-import { authenticator } from "otplib"
+import { generateSync } from "otplib"
 
 import { APP_CALLBACK, AUTH, CA, DOMAIN, EDGE, KETO_WRITE, KRATOS_ADMIN, MAILPIT } from "./env"
 
@@ -53,11 +53,11 @@ export async function setGroups(id: string, groups: string[]) {
   }
 }
 
-export const totp = (secret: string) => authenticator.generate(secret)
+export const totp = (secret: string) => generateSync({ secret })
 
 /** Waits for the next 30-second TOTP window, so a code is never reused (Kratos rejects replays). */
 export async function freshTotp(secret: string) {
-  const remaining = authenticator.timeRemaining()
+  const remaining = 30 - (Math.floor(Date.now() / 1000) % 30)
   await new Promise((r) => setTimeout(r, (remaining + 1) * 1000))
   return totp(secret)
 }

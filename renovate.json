@@ -21,6 +21,13 @@
       "schedule": ["before 6am on monday"]
     },
     {
+      "description": "The e2e Postgres matches production's (CloudNativePG in infra): its major gets a PR of its own, merged together with infra's.",
+      "matchFileNames": ["e2e/**"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "e2e Postgres"
+    },
+    {
       "description": "Next.js and React together.",
       "matchPackageNames": ["next", "react", "react-dom", "@types/react", "@types/react-dom"],
       "groupName": "Next.js"
