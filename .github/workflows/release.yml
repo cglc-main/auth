@@ -2,6 +2,14 @@
 # (each scanned by Trivy before it is pushed; a critical vulnerability with a fix available stops the release), then
 # Renovate at once, which proposes the version to cglc-main/infra. Flux deploys it, smoke-tests it and reverts it on
 # failure. Flow: cglc-main/docs delivery.md.
+#
+# Only main releases. The tag and the GitHub Release come from the bot (cglc-auto-bot) in the environment `bot`, which
+# runs only on main. The registry takes no App token, so the images are pushed with GITHUB_TOKEN. Each pushed image gets
+# a build provenance attestation instead, signed for this workflow on refs/heads/main. A consumer checks it with:
+#
+#   gh attestation verify oci://ghcr.io/cglc-main/auth-ui@sha256:<digest> --repo cglc-main/auth \
+#     --signer-workflow cglc-main/auth/.github/workflows/release.yml --source-ref refs/heads/main \
+#     --deny-self-hosted-runners
 name: release
 
 on:
@@ -10,11 +18,9 @@ on:
     types: [completed]
     branches: [main]
 
+# Each job asks for what it needs on top of this.
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-  packages: write
+  contents: read
 
 concurrency:
   group: release
@@ -24,14 +30,25 @@ jobs:
   release:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     uses: cglc-main/.github/.github/workflows/release.yml@3b6da93f2e596160ea141757b673fc687c6f1a67 # main
+    # The called job runs in the environment `bot` (a calling job cannot name one) and reads the key from there.
+    permissions:
+      contents: read
     with:
       sha: ${{ github.event.workflow_run.head_sha }}
+    secrets:
+      BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
 
   images:
     needs: release
     if: needs.release.outputs.released == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+      # Build provenance attestations (Sigstore signature, stored with the repository and in the registry).
+      id-token: write
+      attestations: write
     env:
       REGISTRY: ghcr.io/${{ github.repository_owner }}
       VERSION: ${{ needs.release.outputs.version }}
@@ -67,8 +84,30 @@ jobs:
         uses: docker://ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
         with:
           args: image --severity CRITICAL --ignore-unfixed --exit-code 1 ${{ env.REGISTRY }}/auth-ui:${{ env.VERSION }}
+      # The digest is the one this push reported, not a lookup of the tag afterwards.
       - name: auth-ui (push)
-        run: docker push "${REGISTRY}/auth-ui:${VERSION}"
+        id: push-ui
+        run: |
+          docker push "${REGISTRY}/auth-ui:${VERSION}" | tee push.log
+          digest=$(grep -oE "^${VERSION}: digest: sha256:[0-9a-f]{64}" push.log | grep -oE "sha256:[0-9a-f]{64}")
+          [ "$(printf '%s\n' "$digest" | grep -c .)" = 1 ] || { echo "no single digest in the push output" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: auth-ui (attest)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/auth-ui
+          subject-digest: ${{ steps.push-ui.outputs.digest }}
+          push-to-registry: true
+          # A storage record would need one more permission and adds nothing to the check.
+          create-storage-record: false
+      - name: auth-ui (verify)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.push-ui.outputs.digest }}
+        run: |
+          gh attestation verify "oci://${REGISTRY}/auth-ui@${DIGEST}" --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref refs/heads/main \
+            --deny-self-hosted-runners
       - name: auth-e2e (build)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
@@ -86,13 +125,37 @@ jobs:
         uses: docker://ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
         with:
           args: image --severity CRITICAL --ignore-unfixed --exit-code 1 ${{ env.REGISTRY }}/auth-e2e:${{ env.VERSION }}
+      # The digest is the one this push reported, not a lookup of the tag afterwards.
       - name: auth-e2e (push)
-        run: docker push "${REGISTRY}/auth-e2e:${VERSION}"
+        id: push-e2e
+        run: |
+          docker push "${REGISTRY}/auth-e2e:${VERSION}" | tee push.log
+          digest=$(grep -oE "^${VERSION}: digest: sha256:[0-9a-f]{64}" push.log | grep -oE "sha256:[0-9a-f]{64}")
+          [ "$(printf '%s\n' "$digest" | grep -c .)" = 1 ] || { echo "no single digest in the push output" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: auth-e2e (attest)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/auth-e2e
+          subject-digest: ${{ steps.push-e2e.outputs.digest }}
+          push-to-registry: true
+          # A storage record would need one more permission and adds nothing to the check.
+          create-storage-record: false
+      - name: auth-e2e (verify)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.push-e2e.outputs.digest }}
+        run: |
+          gh attestation verify "oci://${REGISTRY}/auth-e2e@${DIGEST}" --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" --source-ref refs/heads/main \
+            --deny-self-hosted-runners
   deliver:
     needs: [release, images]
     runs-on: ubuntu-26.04
     # The bot's key lives only in this environment (deployments from main only).
     environment: bot
+    # The bot's token does the work; GITHUB_TOKEN gets nothing.
+    permissions: {}
     steps:
       - id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
