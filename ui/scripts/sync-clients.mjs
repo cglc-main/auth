@@ -41,7 +41,15 @@ for (const dir of dirs) {
     const file = join(dir, name)
     const client = JSON.parse(substitute(await readFile(file, "utf8"), file))
     if (!client.client_id) throw new Error(`${file}: client_id is required`)
-    if (!client.metadata?.required_group) throw new Error(`${file}: metadata.required_group is required`)
+    // The consent step refuses everyone for a client without groups; catch the mistake here, before the deploy.
+    const { required_group: one, required_groups: many } = client.metadata ?? {}
+    const groups = many !== undefined ? many : one === undefined ? undefined : [one]
+    if (one !== undefined && many !== undefined) {
+      throw new Error(`${file}: give metadata.required_groups or metadata.required_group, not both`)
+    }
+    if (!Array.isArray(groups) || groups.length === 0 || !groups.every((g) => typeof g === "string" && g !== "")) {
+      throw new Error(`${file}: metadata.required_groups (a non-empty list of group names) is required`)
+    }
     wanted.set(client.client_id, client)
   }
 }

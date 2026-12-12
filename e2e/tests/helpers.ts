@@ -109,14 +109,14 @@ export function pkce() {
 
 /**
  * Runs an authorization-code request in the browser and returns the redirect back to the app (code or error).
- * The app is a stand-in (traefik/whoami on app.DOMAIN).
+ * The app is a stand-in (traefik/whoami on app.DOMAIN), unless the client has its own redirect (kubectl's loopback).
  */
-export async function authorize(page: Page, clientId: string, scope: string, challenge: string) {
+export async function authorize(page: Page, clientId: string, scope: string, challenge: string, redirectUri = APP_CALLBACK) {
   const query = new URLSearchParams({
     client_id: clientId,
     response_type: "code",
     scope,
-    redirect_uri: APP_CALLBACK,
+    redirect_uri: redirectUri,
     state: randomBytes(12).toString("hex"),
     code_challenge: challenge,
     code_challenge_method: "S256",
@@ -126,7 +126,7 @@ export async function authorize(page: Page, clientId: string, scope: string, cha
   // No timeout of its own: the wait spans the caller's sign-in, TOTP window included (up to 31 s), so only the test's
   // timeout bounds it.
   const callback = page
-    .waitForURL((url) => url.href.startsWith(APP_CALLBACK), { timeout: 0 })
+    .waitForURL((url) => url.href.startsWith(redirectUri), { timeout: 0 })
     .then(() => new URL(page.url()))
   return { callback }
 }

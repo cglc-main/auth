@@ -6,7 +6,7 @@
 
 const kratos = (process.env.KRATOS_ADMIN_URL ?? "http://kratos:4434").replace(/\/$/, "")
 const keto = (process.env.KETO_WRITE_URL ?? "http://keto:4467").replace(/\/$/, "")
-const GROUPS = ["infra-admins", "site-admins", "mail-users", "matrix-users", "vpn-users", "cloud-users"]
+const GROUPS = ["infra-admins", "infra-viewers", "site-admins", "mail-users", "matrix-users", "vpn-users", "cloud-users"]
 
 const [username, email, name] = process.argv.slice(2)
 if (!username || !email) {

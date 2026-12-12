@@ -8,5 +8,5 @@
   "scope": "openid offline_access profile email groups",
   "redirect_uris": ["https://flux.int.bulbashenko.com/oauth2/callback"],
   "skip_consent": true,
-  "metadata": { "required_group": "infra-admins" }
+  "metadata": { "required_groups": ["infra-admins", "infra-viewers"] }
 }

@@ -1,6 +1,6 @@
 /**
  * What a token may carry: the decision behind the consent step, as a pure function so it can be tested alone.
- * Fails closed: a client without a required group, a person outside that group, or a sign-in without a second
+ * Fails closed: a client without required groups, a person outside all of them, or a sign-in without a second
  * factor gets a rejection.
  */
 
@@ -36,15 +36,28 @@ export type ConsentDecision =
     }
   | { kind: "reject"; error: "access_denied" | "login_required"; description: string }
 
+/**
+ * The groups a client admits, any one of which is enough: `metadata.required_groups` (a list) or, for older clients,
+ * `metadata.required_group` (one name). Null when the declaration is missing, empty, malformed or gives both forms.
+ */
+export function requiredGroups(metadata: Record<string, unknown>): string[] | null {
+  const { required_group: one, required_groups: many } = metadata
+  if (one !== undefined && many !== undefined) return null
+  const list = many !== undefined ? many : one === undefined ? undefined : [one]
+  if (!Array.isArray(list) || list.length === 0) return null
+  if (!list.every((group) => typeof group === "string" && group !== "")) return null
+  return list
+}
+
 export function decideConsent(input: ConsentInput): ConsentDecision {
   const { client, identity, groups } = input
   const metadata = client.metadata ?? {}
 
-  const required = metadata.required_group
-  if (typeof required !== "string" || required === "") {
+  const required = requiredGroups(metadata)
+  if (!required) {
     return { kind: "reject", error: "access_denied", description: "The client declares no required group." }
   }
-  if (!groups.includes(required)) {
+  if (!required.some((group) => groups.includes(group))) {
     return { kind: "reject", error: "access_denied", description: "The account is not allowed to use this client." }
   }
   if (!input.amr.some((method) => SECOND_FACTORS.includes(method))) {
