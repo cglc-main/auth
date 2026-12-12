@@ -91,6 +91,8 @@ jobs:
   deliver:
     needs: [release, images]
     runs-on: ubuntu-26.04
+    # The bot's key lives only in this environment (deployments from main only).
+    environment: bot
     steps:
       - id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
