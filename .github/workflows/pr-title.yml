@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   title:
-    uses: cglc-main/.github/.github/workflows/pr-title.yml@3b6da93f2e596160ea141757b673fc687c6f1a67 # main
+    uses: cglc-main/.github/.github/workflows/pr-title.yml@617f0cd49206a23b9e463087a5022db12d663f69 # main
