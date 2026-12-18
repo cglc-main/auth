@@ -45,6 +45,7 @@ configMapGenerator:
       - ory/hydra/clients/flux-web.json
       - ory/hydra/clients/grafana.json
       - ory/hydra/clients/headscale.json
+      - ory/hydra/clients/kubectl.json
       - ory/hydra/clients/matrix-mas.json
       - ory/hydra/clients/nextcloud.json
       - ory/hydra/clients/stalwart-webui.json

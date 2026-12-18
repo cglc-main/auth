@@ -9,5 +9,5 @@
   "redirect_uris": ["https://grafana.int.bulbashenko.com/login/generic_oauth"],
   "post_logout_redirect_uris": ["https://grafana.int.bulbashenko.com/login"],
   "skip_consent": true,
-  "metadata": { "required_group": "infra-admins" }
+  "metadata": { "required_groups": ["infra-admins", "infra-viewers"] }
 }

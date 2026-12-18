@@ -1,0 +1,11 @@
+{
+  "client_id": "kubectl",
+  "client_name": "kubectl (kubelogin)",
+  "token_endpoint_auth_method": "none",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "scope": "openid offline_access profile email groups",
+  "redirect_uris": ["http://localhost:8000", "http://localhost:18000"],
+  "skip_consent": true,
+  "metadata": { "required_groups": ["infra-admins", "infra-viewers"] }
+}

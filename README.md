@@ -47,12 +47,14 @@ The whole stack needs about 300 MB of RAM.
 - **People cannot edit their own profile.** The username and email feed the tokens and the mailbox mapping, so
   only admins change them.
 
-Groups decide access. Each OIDC client names one group in `metadata.required_group`, and the consent step refuses
-everyone outside it. A client without a group refuses everyone.
+Groups decide access. Each OIDC client names its groups in `metadata.required_groups` (a list; membership in any
+one is enough) or, in older clients, one group in `metadata.required_group`. The consent step refuses everyone
+outside them. A client without groups refuses everyone.
 
 | Group | Grants |
 |---|---|
-| `infra-admins` | The `*.int` admin UIs (forward-auth), Grafana, Flux web UI, the admin page |
+| `infra-admins` | The `*.int` admin UIs (forward-auth), Grafana, Flux web UI, kubectl, the admin page |
+| `infra-viewers` | Grafana, Flux web UI and kubectl, read-only (the apps and the cluster's RBAC decide what they show); no admin UIs, no admin page |
 | `site-admins` | The bulbashenko.com admin panel |
 | `mail-users` | Mail clients and the Stalwart web UI |
 | `matrix-users` | Matrix (through the Matrix Authentication Service) |
