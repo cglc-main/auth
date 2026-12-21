@@ -29,7 +29,7 @@ concurrency:
 jobs:
   release:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-    uses: cglc-main/.github/.github/workflows/release.yml@617f0cd49206a23b9e463087a5022db12d663f69 # main
+    uses: cglc-main/.github/.github/workflows/release.yml@21aca2702bf501617a52b238a04534fc335155fb # main
     # The called job runs in the environment `bot` (a calling job cannot name one) and reads the key from there.
     permissions:
       contents: read
