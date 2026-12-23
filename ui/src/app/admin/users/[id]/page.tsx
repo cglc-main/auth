@@ -38,8 +38,6 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   return (
     <Shell wide>
       <Panel
-        path={`~/admin/users/${traits.username}`}
-        step={t("admin.label")}
         title={traits.username ?? id}
         desc={`${traits.name ?? ""}\n${traits.email ?? ""}`}
       >
@@ -56,7 +54,6 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
           <GroupChecks checked={groups} />
           <button type="submit" className="btn btn-primary">
             <span>{t("admin.save-groups")}</span>
-            <span className="arrow" aria-hidden="true">→</span>
           </button>
         </ActionForm>
 
@@ -90,10 +87,9 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
             <ActionForm action={deleteUser}>
               <input type="hidden" name="id" value={id} />
               <div className="input">
-                <span className="caret" aria-hidden="true">&gt;</span>
                 <input name="confirm" placeholder={id} autoComplete="off" aria-label="confirm id" />
               </div>
-              <button type="submit" className="btn btn-quiet" style={{ color: "var(--err)" }}>
+              <button type="submit" className="btn btn-danger">
                 <span>{t("admin.delete")}</span>
               </button>
             </ActionForm>
@@ -101,7 +97,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         )}
 
         <a className="link" href="/admin">
-          [ ← {t("admin.title")} ]
+          ← {t("admin.title")}
         </a>
       </Panel>
     </Shell>
@@ -112,7 +108,7 @@ function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="box-row">
       <span className="key">{k}</span>
-      <span className="val" style={{ overflowWrap: "anywhere" }}>
+      <span className="val">
         {v}
       </span>
     </div>

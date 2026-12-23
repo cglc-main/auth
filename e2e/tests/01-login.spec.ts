@@ -11,7 +11,7 @@ test("the login page has the design's structure and no third-party requests", as
   await page.goto("/login")
   await expect(page).toHaveURL(/\/login\?flow=/)
   await expect(page.getByRole("heading", { name: "Вход" })).toBeVisible()
-  await expect(page.getByRole("button", { name: /ПАСКЛЮЧОМ/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /паскеем/ })).toBeVisible()
   await expect(page.getByLabel("Имя пользователя")).toHaveAttribute("autocomplete", "username webauthn")
   await page.waitForLoadState("networkidle")
   expect(foreign).toEqual([])

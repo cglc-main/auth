@@ -10,13 +10,11 @@ export function traitsOf(identity: Identity) {
 export function TextInput({
   name,
   label,
-  hint,
   type = "text",
   required,
 }: {
   name: string
   label: string
-  hint: string
   type?: string
   required?: boolean
 }) {
@@ -26,26 +24,24 @@ export function TextInput({
         <label className="label" htmlFor={`a-${name}`}>
           {label}
         </label>
-        <span className="hint">{hint}</span>
       </div>
       <div className="input">
-        <span className="caret" aria-hidden="true">&gt;</span>
         <input id={`a-${name}`} name={name} type={type} required={required} autoComplete="off" spellCheck={false} />
       </div>
     </div>
   )
 }
 
-export function GroupChecks({ checked }: { checked: readonly string[] }) {
+export async function GroupChecks({ checked }: { checked: readonly string[] }) {
+  const { t } = await getT()
   return (
-    <fieldset className="fields" style={{ border: "none", padding: 0, margin: 0 }}>
+    <fieldset className="fields">
       <legend className="section-title" style={{ marginBottom: 12 }}>
-        GROUPS
+        {t("admin.groups")}
       </legend>
       {GROUPS.map((g) => (
         <label key={g} className="check">
           <input type="checkbox" name="groups" value={g} defaultChecked={checked.includes(g)} />
-          <span className="mark" aria-hidden="true" />
           <span>{g}</span>
         </label>
       ))}
@@ -57,7 +53,7 @@ export async function Denied() {
   const { t } = await getT()
   return (
     <Shell eye="error">
-      <Panel path="~/admin" step="403" title={t("error.denied.title")} desc={t("error.denied.desc")} />
+      <Panel title={t("error.denied.title")} desc={t("error.denied.desc")} />
     </Shell>
   )
 }

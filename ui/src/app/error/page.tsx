@@ -30,8 +30,8 @@ export default async function ErrorPage({ searchParams }: { searchParams: Promis
 
   return (
     <Shell eye="error">
-      <Panel path="~/identity/error" step={t("error.label")} title={title} desc={desc}>
-        <a className="btn btn-secondary" href="/login" style={{ alignSelf: "flex-start" }}>
+      <Panel title={title} desc={desc}>
+        <a className="btn btn-secondary" href="/login">
           <span>{t("error.back")}</span>
         </a>
       </Panel>

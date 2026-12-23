@@ -26,9 +26,6 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
   return (
     <Shell eye="idle">
       <Panel
-        path="~/identity/consent"
-        rd={clientName}
-        step={t("consent.label")}
         title={t("consent.title")}
         desc={t("consent.desc", { client: clientName })}
       >
@@ -44,15 +41,13 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
           </div>
           <label className="check">
             <input type="checkbox" name="remember" defaultChecked />
-            <span className="mark" aria-hidden="true" />
             <span>{t("consent.remember")}</span>
           </label>
-          <div style={{ display: "flex", gap: 12 }}>
-            <button type="submit" name="answer" value="allow" className="btn btn-primary" style={{ flex: 1 }}>
+          <div className="btn-row">
+            <button type="submit" name="answer" value="allow" className="btn btn-primary">
               <span>{t("consent.accept")}</span>
-              <span className="arrow" aria-hidden="true">→</span>
             </button>
-            <button type="submit" name="answer" value="deny" className="btn btn-quiet" style={{ flex: "0 0 160px" }}>
+            <button type="submit" name="answer" value="deny" className="btn btn-quiet">
               <span>{t("consent.deny")}</span>
             </button>
           </div>

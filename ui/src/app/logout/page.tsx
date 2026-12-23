@@ -31,8 +31,8 @@ export default async function LogoutPage({ searchParams }: { searchParams: Promi
   const { t } = await getT()
   return (
     <Shell eye="ok">
-      <Panel path="~/identity/logout" step="SIGN OUT" title={t("logout.title")} desc={t("logout.desc")}>
-        <a className="btn btn-secondary" href="/login" style={{ alignSelf: "flex-start" }}>
+      <Panel title={t("logout.title")} desc={t("logout.desc")}>
+        <a className="btn btn-secondary" href="/login">
           <span>{t("error.back")}</span>
         </a>
       </Panel>

@@ -66,7 +66,7 @@ export async function freshTotp(secret: string) {
 export async function passwordStep(page: Page, person: Person) {
   await page.getByLabel(/Имя пользователя|Username/).fill(person.username)
   await page.getByLabel(/^Пароль$|^Password$/).fill(person.password)
-  await page.getByRole("button", { name: /\[ ВОЙТИ \]|\[ SIGN IN \]/ }).click()
+  await page.getByRole("button", { name: /^(Войти|Sign in)$/ }).click()
 }
 
 /** Types a TOTP code into the six-cell input (it submits itself). */

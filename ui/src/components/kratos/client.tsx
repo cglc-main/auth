@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
-import { setEyeMode } from "../visual/Visuals"
+import { setEyeMode } from "../visual/Scene"
 
 /** A form that makes the eye "scan" while the browser submits it to Kratos. */
 export function EyeForm({ children, ...props }: FormHTMLAttributes<HTMLFormElement> & { children: ReactNode }) {

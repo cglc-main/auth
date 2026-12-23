@@ -37,7 +37,7 @@ test("register a passkey, then sign in with it (and TOTP)", async ({ page }) => 
   try {
     await otp.waitFor({ timeout: 5_000 })
   } catch {
-    await page.getByRole("button", { name: /ПАСКЛЮЧОМ/ }).evaluate((b: HTMLButtonElement) => b.click())
+    await page.getByRole("button", { name: /паскеем/ }).evaluate((b: HTMLButtonElement) => b.click())
   }
   // Kratos counts a passkey as one factor; with TOTP set up, the second step follows.
   await totpStep(page, await freshTotp(person.totpSecret!))

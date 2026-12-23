@@ -9,10 +9,10 @@ every service on bulbashenko.com. It runs at `auth.bulbashenko.com`.
 - **[Ory Keto](https://www.ory.com/docs/keto/)** stores group membership. Nothing else does.
 - **[Ory Oathkeeper](https://www.ory.com/docs/oathkeeper/)** is the forward-auth for admin UIs that have no login of
   their own.
-- **`ui/`** is a Next.js app with the look of bulbashenko.com. It renders the sign-in, settings, recovery, consent
-  and logout pages, and the admin page. It is a thin layer: Kratos drives every form (fields, CSRF, redirects,
-  passkey script) and the UI only draws it. Only the consent step, the logout step and the admin page call admin
-  APIs.
+- **`ui/`** is a Next.js app with the look of bulbashenko.com: a mechanical eye at a typewriter, drawn with
+  characters. It renders the sign-in, settings, recovery, consent and logout pages, and the admin page. It is a thin
+  layer: Kratos drives every form (fields, CSRF, redirects, passkey script) and the UI only draws it. Only the consent
+  step, the logout step and the admin page call admin APIs.
 
 The whole stack needs about 300 MB of RAM.
 
@@ -30,7 +30,7 @@ The whole stack needs about 300 MB of RAM.
 | `e2e/` | The test stack (`compose.yml`) and the Playwright suite. |
 | `thunderbird-addon/` | Add-on that makes Thunderbird sign in to `@bulbashenko.com` through this provider. |
 | `scripts/` | Secret generator. |
-| `docs/design/` | The design mockup the UI follows. |
+| `docs/design/` | An earlier design mockup, before the typewriter. The UI no longer follows it. |
 
 ## Sign-in
 
@@ -144,7 +144,7 @@ soon as an OSS release appears.
   settings, the token endpoint) per client address and for everyone together. Traefik sits on the host network
   with no proxy in front, so the address it sees is the client's. Kratos hashes with argon2 at most four at a time.
 - **The UI sends a strict CSP with a per-request nonce.**
-  - It loads no third-party resources: the fonts and three.js are bundled.
+  - It loads no third-party resources: the fonts are bundled, and the picture is drawn by our own shaders.
   - It blocks framing.
   - The admin page answers only on `users.int`, from the mesh. Its actions check the session, the group and
     freshness again on every call.

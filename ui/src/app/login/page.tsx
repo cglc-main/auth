@@ -44,7 +44,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <Shell eye={hasError ? "error" : "idle"}>
       <Panel
-        path="~/identity/auth"
         rd={rd}
         step={refresh ? t("login.refresh.label") : undefined}
         title={refresh ? t("login.refresh.title") : t("login.title")}
@@ -62,14 +61,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   node={identifier}
                   locale={locale}
                   label={t("field.username")}
-                  hint={t("field.username-hint")}
                   placeholder="admin"
                 />
               )}
-              <Field node={password} locale={locale} label={t("field.password")} hint={t("field.password-hint")} />
+              <Field node={password} locale={locale} label={t("field.password")} />
               {!refresh && (
                 <div className="links">
-                  <span />
                   <a className="link" href="/recovery">
                     {t("login.reset")}
                   </a>
@@ -99,7 +96,6 @@ async function SecondFactor({ flow, rd }: { flow: LoginFlow; rd?: string }) {
 
   return (
     <Panel
-      path="~/identity/auth/2fa"
       rd={rd}
       step={t("login.2fa.label")}
       title={name && name !== "null" ? t("login.2fa.title", { name }) : t("login.2fa.title-anon")}
@@ -113,23 +109,21 @@ async function SecondFactor({ flow, rd }: { flow: LoginFlow; rd?: string }) {
           <OtpField node={totpCode} locale={locale} label={t("login.2fa.code")} hint={t("login.2fa.code-hint")} />
           <button type="submit" className="btn btn-primary">
             <span>{t("login.submit")}</span>
-            <span className="arrow" aria-hidden="true">→</span>
           </button>
         </EyeForm>
       )}
       {lookup && lookupSubmit && (
         <details>
           <summary className="link">{t("login.2fa.lookup")}</summary>
-          <EyeForm action={flow.ui.action} method={flow.ui.method} className="stack" style={{ marginTop: 16 }}>
+          <EyeForm action={flow.ui.action} method={flow.ui.method} className="stack">
             <HiddenInputs nodes={inGroups(nodes, "default", "lookup_secret")} />
-            <Field node={lookup} locale={locale} label={t("login.2fa.lookup-label")} hint="LOOKUP / CODE" />
+            <Field node={lookup} locale={locale} label={t("login.2fa.lookup-label")} />
             <NodeButton node={lookupSubmit} locale={locale} variant="secondary" label={t("login.submit")} />
           </EyeForm>
         </details>
       )}
       {signOut && (
         <div className="links">
-          <span />
           <a className="link" href={signOut}>
             {t("login.logout")}
           </a>

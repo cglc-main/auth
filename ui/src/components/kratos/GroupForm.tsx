@@ -61,7 +61,6 @@ export function GroupForm({
             locale={locale}
             variant={primary ? "primary" : "quiet"}
             label={primary ? primaryLabel : undefined}
-            arrow={primary}
           />
         )
       })}

@@ -28,7 +28,7 @@ test("an infra admin creates a person and gets a one-time recovery link", async 
   const username = `new${Date.now().toString(36)}`
   await page.locator("#a-username").fill(username)
   await page.locator("#a-email").fill(`${username}@${DOMAIN}`)
-  await page.getByRole("button", { name: /СОЗДАТЬ/ }).click()
+  await page.getByRole("button", { name: "Создать" }).click()
   await expect(page.getByText(/\/recovery\?flow=/)).toBeVisible()
 
   await page.reload()

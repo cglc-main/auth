@@ -2,7 +2,7 @@ import type { UiNode, UiNodeInputAttributes, UiText } from "@ory/client-fetch"
 import { kratosText, type Locale } from "@/lib/i18n"
 import { OnloadTriggers, OtpInput, PasswordInput, TriggerButton } from "./client"
 
-/** Helpers and building blocks for rendering Kratos UI nodes in the design's style. */
+/** Helpers and building blocks for rendering Kratos UI nodes for the sheet. */
 
 export const inputAttrs = (node: UiNode) =>
   node.attributes.node_type === "input" ? (node.attributes as UiNodeInputAttributes) : undefined
@@ -73,7 +73,7 @@ export function NodeScripts({ nodes, nonce }: { nodes: UiNode[]; nonce?: string 
   )
 }
 
-/** A text-like input with the design's label row and "> " prompt. */
+/** A text-like input with its label. */
 export function Field({
   node,
   locale,
@@ -114,7 +114,6 @@ export function Field({
         {hint && <span className="hint">{hint}</span>}
       </div>
       <div className="input">
-        <span className="caret" aria-hidden="true">&gt;</span>
         {a.type === "password" ? <PasswordInput {...props} /> : <input {...props} />}
       </div>
       <Messages messages={node.messages} locale={locale} />
@@ -122,7 +121,7 @@ export function Field({
   )
 }
 
-/** The design's six-cell code input for a TOTP node. */
+/** The six-cell code input for a TOTP node. */
 export function OtpField({ node, locale, label, hint }: { node: UiNode; locale: Locale; label: string; hint: string }) {
   const a = inputAttrs(node)!
   return (
@@ -145,33 +144,25 @@ export function NodeButton({
   locale,
   variant = "secondary",
   label,
-  arrow = true,
 }: {
   node: UiNode
   locale: Locale
   variant?: Variant
   label?: string
-  arrow?: boolean
 }) {
   const a = inputAttrs(node)!
   const text = label ?? kratosText(locale, node.meta.label)
-  const body = (
-    <>
-      <span>{text}</span>
-      {arrow && <span className="arrow" aria-hidden="true">→</span>}
-    </>
-  )
   const className = `btn btn-${variant}`
   if (a.onclickTrigger) {
     return (
       <TriggerButton trigger={String(a.onclickTrigger)} className={className} disabled={a.disabled}>
-        {body}
+        {text}
       </TriggerButton>
     )
   }
   return (
     <button type="submit" name={a.name} value={stringValue(a.value)} className={className} disabled={a.disabled}>
-      {body}
+      {text}
     </button>
   )
 }

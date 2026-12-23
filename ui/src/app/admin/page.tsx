@@ -20,48 +20,51 @@ export default async function AdminPage() {
 
   return (
     <Shell wide>
-      <Panel path="~/admin/users" step={t("admin.label")} title={t("admin.title")} desc={t("admin.desc")}>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>USERNAME</th>
-              <th>EMAIL</th>
-              <th>GROUPS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ p, groups }) => (
-              <tr key={p.id}>
-                <td>
-                  <a href={`/admin/users/${p.id}`}>{traitsOf(p).username}</a>
-                  {p.state !== "active" && <span className="msg error"> ({t("admin.inactive")})</span>}
-                </td>
-                <td>{traitsOf(p).email}</td>
-                <td>
-                  {groups.map((g) => (
-                    <span key={g} className="tag">
-                      {g}
-                    </span>
-                  ))}
-                </td>
+      <Panel title={t("admin.title")} desc={t("admin.desc")}>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{t("field.username")}</th>
+                <th>{t("field.email")}</th>
+                <th>{t("admin.groups")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map(({ p, groups }) => (
+                <tr key={p.id}>
+                  <td>
+                    <a href={`/admin/users/${p.id}`}>{traitsOf(p).username}</a>
+                    {p.state !== "active" && <span className="tag off">{t("admin.inactive")}</span>}
+                  </td>
+                  <td>{traitsOf(p).email}</td>
+                  <td>
+                    {groups.map((g) => (
+                      <span key={g} className="tag">
+                        {g}
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-        <h2 className="section-title">{t("admin.new").toUpperCase()}</h2>
-        <ActionForm action={createUser}>
-          <div className="fields">
-            <TextInput name="username" label={t("field.username")} hint="USERNAME" required />
-            <TextInput name="email" label={t("field.email")} hint="EMAIL" type="email" required />
-            <TextInput name="name" label={t("field.name")} hint="NAME" />
-            <GroupChecks checked={["mail-users"]} />
-          </div>
-          <button type="submit" className="btn btn-primary">
-            <span>{t("admin.create")}</span>
-            <span className="arrow" aria-hidden="true">→</span>
-          </button>
-        </ActionForm>
+        <section className="section">
+          <h2 className="section-title">{t("admin.new")}</h2>
+          <ActionForm action={createUser}>
+            <div className="fields">
+              <TextInput name="username" label={t("field.username")} required />
+              <TextInput name="email" label={t("field.email")} type="email" required />
+              <TextInput name="name" label={t("field.name")} />
+              <GroupChecks checked={["mail-users"]} />
+            </div>
+            <button type="submit" className="btn btn-primary">
+              <span>{t("admin.create")}</span>
+            </button>
+          </ActionForm>
+        </section>
       </Panel>
     </Shell>
   )

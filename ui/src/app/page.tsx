@@ -13,15 +13,12 @@ export default async function Home() {
   return (
     <Shell eye="ok">
       <Panel
-        path="~/identity"
-        step="IDENTITY CONFIRMED"
         title={t("home.title")}
         desc={`${t("home.desc")}\n${t("settings.signed-in-as", { name: traits?.name || traits?.username || "" })}`}
       >
         <div className="stack">
           <a className="btn btn-primary" href="/settings">
             <span>{t("home.settings")}</span>
-            <span className="arrow" aria-hidden="true">→</span>
           </a>
           {signOut && (
             <a className="btn btn-quiet" href={signOut}>

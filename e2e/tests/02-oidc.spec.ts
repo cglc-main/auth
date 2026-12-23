@@ -71,7 +71,7 @@ test("a third-party client shows the consent page", async ({ page }) => {
   await signIn(page, person)
   await expect(page.getByRole("heading", { name: "Доступ" })).toBeVisible()
   await expect(page.getByText("Адрес почты")).toBeVisible()
-  await page.getByRole("button", { name: /РАЗРЕШИТЬ/ }).click()
+  await page.getByRole("button", { name: "Разрешить" }).click()
   const url = await callback
   expect(url.searchParams.get("code")).toBeTruthy()
 })

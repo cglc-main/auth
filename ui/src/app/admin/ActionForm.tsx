@@ -31,7 +31,7 @@ export function ActionForm({
         <div className="box" role="status">
           <div className="box-row">
             <span className="key">link</span>
-            <a className="val" href={state.recovery.link} style={{ overflowWrap: "anywhere" }}>
+            <a className="val" href={state.recovery.link}>
               {state.recovery.link}
             </a>
           </div>

@@ -12,7 +12,6 @@ export default async function RecoveryPage({ searchParams }: { searchParams: Pro
   return (
     <Shell eye={hasError ? "error" : sent ? "ok" : "idle"}>
       <Panel
-        path="~/identity/recovery"
         step={sent ? t("recovery.sent.label") : t("recovery.label")}
         title={sent ? t("recovery.sent.title") : t("recovery.title")}
         desc={sent ? t("recovery.sent.desc") : t("recovery.desc")}
@@ -24,8 +23,8 @@ export default async function RecoveryPage({ searchParams }: { searchParams: Pro
           showFlowMessages
           primaryLabel={sent ? t("recovery.confirm") : t("recovery.submit")}
           labels={{
-            email: { label: t("field.email"), hint: t("field.email-hint"), placeholder: "you@bulbashenko.com" },
-            code: { label: t("field.code"), hint: t("field.code-hint") },
+            email: { label: t("field.email"), placeholder: "you@bulbashenko.com" },
+            code: { label: t("field.code") },
           }}
         />
         <a className="link" href="/login">

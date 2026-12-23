@@ -11,8 +11,6 @@ export default async function VerificationPage({ searchParams }: { searchParams:
   return (
     <Shell eye={done ? "ok" : "idle"}>
       <Panel
-        path="~/identity/verification"
-        step={t("verification.label")}
         title={done ? t("verification.done.title") : t("verification.title")}
         desc={done ? t("verification.done.desc") : t("verification.desc")}
       >
@@ -23,8 +21,8 @@ export default async function VerificationPage({ searchParams }: { searchParams:
             locale={locale}
             showFlowMessages
             labels={{
-              email: { label: t("field.email"), hint: t("field.email-hint") },
-              code: { label: t("field.code"), hint: t("field.code-hint") },
+              email: { label: t("field.email") },
+              code: { label: t("field.code") },
             }}
           />
         )}

@@ -21,16 +21,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <Shell eye={flow.state === "success" ? "ok" : "idle"}>
       <Panel
-        path="~/identity/settings"
-        rd={flow.return_to}
-        step={t("settings.label")}
         title={t("settings.title")}
         desc={`${t("settings.signed-in-as", { name: traits.name || traits.username || "" })}\n${t("settings.desc")}`}
       >
         <Messages messages={flow.ui.messages} locale={locale} />
         {totpMissing && <p className="msg error">{t("settings.no-totp")}</p>}
         {SECTIONS.map((group) => (
-          <section key={group} className="stack" aria-labelledby={`s-${group}`}>
+          <section key={group} className="section" aria-labelledby={`s-${group}`}>
             <h2 id={`s-${group}`} className="section-title">
               {t(`settings.section.${group}` as Key)}
             </h2>
@@ -38,13 +35,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               ui={flow.ui}
               group={group}
               locale={locale}
-              labels={{ password: { label: t("settings.password.new"), hint: t("field.password-hint") } }}
+              labels={{ password: { label: t("settings.password.new") } }}
             />
           </section>
         ))}
         <NodeScripts nodes={flow.ui.nodes} nonce={nonce} />
         <div className="links">
-          {flow.return_to ? <a href={flow.return_to}>[ ← {hostOf(flow.return_to)} ]</a> : <span />}
+          {flow.return_to && <a href={flow.return_to}>← {hostOf(flow.return_to)}</a>}
           {signOut && <a href={signOut}>{t("login.logout")}</a>}
         </div>
       </Panel>

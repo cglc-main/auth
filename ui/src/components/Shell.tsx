@@ -1,9 +1,13 @@
-import type { ReactNode } from "react"
-import { AsciiBackground, Eye, type EyeMode } from "./visual/Visuals"
-import { getT } from "@/lib/locale"
+import type { CSSProperties, ReactNode } from "react"
+import { Scene } from "./visual/Scene"
+import type { EyeMode } from "./visual/desk"
 import { LOCALES } from "@/lib/i18n"
+import { getT } from "@/lib/locale"
 
-/** Header, footer, background and the eye: the frame of every page (design screen 1b). */
+/**
+ * The frame of every page: a sheet of paper in a typewriter, with the page's content on it. The languages and the
+ * link to the main site are keys of the machine. The scene draws everything else around them.
+ */
 export async function Shell({
   children,
   eye = "idle",
@@ -11,88 +15,66 @@ export async function Shell({
 }: {
   children: ReactNode
   eye?: EyeMode
-  /** Admin pages: no eye, the panel takes the full width. */
+  /** Admin pages: a wider sheet in one column. */
   wide?: boolean
 }) {
   const { locale, t } = await getT()
+  const [first, second] = LOCALES.map((code) => (
+    <a key={code} className="lang" href={`/lang?l=${code}`} aria-current={code === locale} rel="nofollow">
+      {code}
+    </a>
+  ))
   return (
-    <div className="page">
-      <div className="bg" aria-hidden="true">
-        <AsciiBackground />
-      </div>
-      <header className="bar top">
-        <div className="brand">
-          <span className="prompt" aria-hidden="true">&gt;_</span>
-          <span className="name">BULBASHENKO.COM</span>
-          <span className="sep" aria-hidden="true" />
-          <span className="section">{t("brand.section")}</span>
-        </div>
-        <nav className="langs" aria-label="Language">
-          {LOCALES.map((code) => (
-            <a key={code} href={`/lang?l=${code}`} aria-current={code === locale} rel="nofollow">
-              [ {code.toUpperCase()} ]
-            </a>
-          ))}
-        </nav>
-      </header>
-      <div className="main">
-        <section className={wide ? "left wide" : "left"}>
-          {children}
-        </section>
-        {!wide && (
-          <div className="right" aria-hidden="true">
-            <Eye initial={eye} />
+    <div className="desk" data-mode={eye} data-wide={wide || undefined}>
+      <main className="slot">
+        <div className="view">
+          <div className="tape">
+            <div className="ink">{children}</div>
           </div>
-        )}
-      </div>
-      <footer className="bar bottom">
-        <span>© {new Date().getFullYear()} BULBASHENKO.COM</span>
-      </footer>
-      <div className="scanlines" aria-hidden="true" />
+        </div>
+      </main>
+      <nav className="face" aria-label={t("shell.keys")}>
+        {first}
+        <a className="space" href="https://bulbashenko.com">
+          bulbashenko.com
+        </a>
+        {second}
+      </nav>
+      <Scene initial={eye} stopLabel={t("shell.stop")} />
     </div>
   )
 }
 
-/** The left panel's content: path line, step label, big heading, description, then the form. */
+/** What is typed on the sheet: the heading on one side, the form on the other. */
 export async function Panel({
-  path,
   step,
   title,
   desc,
   rd,
   children,
 }: {
-  path: string
   step?: string
   title: string
   desc?: string
+  /** The app the person goes on to. */
   rd?: string
   children?: ReactNode
 }) {
   const { t } = await getT()
   return (
     <>
-      <div className="path-row">
-        <span className="path">{path}</span>
-        {rd && <span className="rd">rd={rd}</span>}
-      </div>
-      <div className="content">
-        <div className="heading">
-          {step && (
-            <div className="step">
-              <span className="dot" aria-hidden="true" />
-              <span>{step}</span>
-            </div>
-          )}
-          <h1 className="title">{title}</h1>
-          {desc && <p className="desc">{desc}</p>}
-        </div>
-        {children}
-      </div>
-      <div className="foot-row">
-        <span className="rule" aria-hidden="true" />
-        <span>{t("footer.stack")}</span>
-      </div>
+      <header className="head">
+        {step && <p className="step">{step}</p>}
+        <h1 className="title" style={{ "--letters": longestWord(title) } as CSSProperties}>
+          {title}
+        </h1>
+        {desc && <p className="desc">{desc}</p>}
+        {rd && <p className="next">{t("shell.next", { name: rd })}</p>}
+      </header>
+      {children && <div className="body">{children}</div>}
     </>
   )
 }
+
+/** The heading is set as large as its longest word allows (globals.css). */
+const longestWord = (title: string) => Math.max(...title.split(/\s+/).map((word) => word.length))
