@@ -16,8 +16,8 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "6.0.0",
-    "@fontsource/tiny5": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/tiny5": "6.0.1",
     "@ory/client-fetch": "1.22.66",
     "next": "16.5.3",
     "react": "19.3.1",
